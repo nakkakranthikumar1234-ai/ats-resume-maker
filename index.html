@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ATS Resume Maker – by Nakka Kranthi Kumar</title>
+<style>
+:root{
+  --green:#3aaf6e;
+  --green-dark:#2a8a54;
+  --green-light:#e8f7ef;
+  --green-mid:#c2ecd4;
+  --beige:#f7f3eb;
+  --beige-dark:#ede6d5;
+  --beige-border:#d9cdb4;
+  --text-main:#1a2e22;
+  --text-muted:#5a7060;
+  --text-light:#8a9e8f;
+  --white:#ffffff;
+  --shadow:0 2px 12px rgba(58,175,110,0.10);
+  --radius:10px;
+  --radius-lg:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--beige);color:var(--text-main);min-height:100vh;}
+
+/* HEADER */
+header{background:var(--green-dark);color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.18);}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;background:rgba(255,255,255,0.18);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.logo-text h1{font-size:17px;font-weight:700;letter-spacing:-0.2px;}
+.logo-text p{font-size:11px;opacity:0.78;margin-top:1px;}
+.header-right{display:flex;align-items:center;gap:10px;}
+.btn-ribbon{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;padding:7px 14px;border-radius:20px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:6px;transition:background .2s;}
+.btn-ribbon:hover{background:rgba(255,255,255,0.25);}
+.ribbon-count{background:#fff;color:var(--green-dark);border-radius:10px;padding:1px 7px;font-size:11px;font-weight:700;}
+
+/* NAV TABS */
+.nav-tabs{background:var(--beige-dark);border-bottom:1.5px solid var(--beige-border);display:flex;padding:0 24px;}
+.nav-tab{padding:13px 22px;font-size:14px;font-weight:600;color:var(--text-muted);cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;display:flex;align-items:center;gap:7px;}
+.nav-tab.active{color:var(--green-dark);border-bottom-color:var(--green);}
+.nav-tab:hover:not(.active){color:var(--text-main);}
+
+/* MAIN */
+.main{max-width:1100px;margin:0 auto;padding:28px 20px;}
+
+/* PAGE 1 – INPUT */
+.input-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:720px){.input-grid{grid-template-columns:1fr;}}
+.card{background:var(--white);border-radius:var(--radius-lg);border:1.5px solid var(--beige-border);padding:22px;box-shadow:var(--shadow);}
+.card-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.card-icon{width:34px;height:34px;background:var(--green-light);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.card-title{font-size:15px;font-weight:700;color:var(--text-main);}
+.card-sub{font-size:12px;color:var(--text-muted);margin-top:2px;}
+textarea{width:100%;border:1.5px solid var(--beige-border);border-radius:var(--radius);padding:12px 14px;font-size:13px;font-family:inherit;color:var(--text-main);background:var(--beige);resize:vertical;min-height:280px;outline:none;transition:border-color .2s;}
+textarea:focus{border-color:var(--green);}
+.generate-row{margin-top:22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+.btn-primary{background:var(--green);color:#fff;border:none;border-radius:25px;padding:12px 32px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:9px;transition:background .2s;box-shadow:0 3px 12px rgba(58,175,110,0.25);}
+.btn-primary:hover{background:var(--green-dark);}
+.btn-primary:disabled{background:#aaa;cursor:not-allowed;box-shadow:none;}
+.btn-secondary{background:transparent;color:var(--green-dark);border:1.5px solid var(--green);border-radius:25px;padding:11px 24px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;}
+.btn-secondary:hover{background:var(--green-light);}
+.status-msg{font-size:13px;color:var(--text-muted);}
+
+/* LOADING */
+.loading-bar{height:4px;background:var(--green-mid);border-radius:2px;overflow:hidden;margin-top:16px;display:none;}
+.loading-bar.show{display:block;}
+.loading-bar-fill{height:100%;background:var(--green);width:0%;transition:width .4s;animation:loading 2s infinite;}
+@keyframes loading{0%{width:0%;margin-left:0}50%{width:60%;margin-left:0}100%{width:0%;margin-left:100%}}
+
+/* PAGE 2 – OUTPUT */
+.output-layout{display:grid;grid-template-columns:1fr 320px;gap:20px;}
+@media(max-width:860px){.output-layout{grid-template-columns:1fr;}}
+.resume-preview{background:var(--white);border-radius:var(--radius-lg);border:1.5px solid var(--beige-border);box-shadow:var(--shadow);overflow:hidden;}
+.resume-toolbar{background:var(--beige-dark);border-bottom:1px solid var(--beige-border);padding:12px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.resume-toolbar-title{font-size:13px;font-weight:600;color:var(--text-muted);flex:1;}
+.btn-sm{background:var(--green);color:#fff;border:none;border-radius:20px;padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .2s;}
+.btn-sm:hover{background:var(--green-dark);}
+.btn-sm-outline{background:transparent;color:var(--green-dark);border:1.5px solid var(--green);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;}
+.btn-sm-outline:hover{background:var(--green-light);}
+.resume-content{padding:30px 36px;min-height:400px;}
+@media(max-width:600px){.resume-content{padding:18px 14px;}}
+.resume-placeholder{text-align:center;padding:60px 30px;color:var(--text-light);}
+.resume-placeholder .big-icon{font-size:52px;margin-bottom:14px;}
+.resume-placeholder p{font-size:14px;line-height:1.6;}
+
+/* RESUME RENDERED CONTENT */
+#resume-output{font-family:'Georgia',serif;font-size:13px;line-height:1.6;color:#1a1a1a;}
+#resume-output h1{font-size:22px;font-weight:700;color:#1a2e22;text-align:center;margin-bottom:4px;}
+#resume-output .contact-line{text-align:center;font-size:12px;color:#444;margin-bottom:16px;}
+#resume-output h2{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--green-dark);border-bottom:2px solid var(--green-mid);padding-bottom:4px;margin:18px 0 10px;}
+#resume-output h3{font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:2px;}
+#resume-output .job-meta{font-size:12px;color:#555;margin-bottom:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;}
+#resume-output ul{padding-left:18px;margin:6px 0;}
+#resume-output li{margin-bottom:4px;font-size:13px;}
+#resume-output p{margin-bottom:8px;}
+#resume-output .skills-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+#resume-output .skill-tag{background:var(--green-light);color:var(--green-dark);border-radius:4px;padding:3px 10px;font-size:12px;font-family:'Segoe UI',sans-serif;}
+
+/* SIDEBAR */
+.sidebar-card{background:var(--white);border-radius:var(--radius-lg);border:1.5px solid var(--beige-border);padding:18px;box-shadow:var(--shadow);margin-bottom:16px;}
+.sidebar-title{font-size:14px;font-weight:700;color:var(--text-main);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.kw-match-score{font-size:28px;font-weight:800;color:var(--green);text-align:center;margin:10px 0 4px;}
+.kw-score-label{font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:14px;}
+.kw-bar{height:8px;background:var(--green-mid);border-radius:4px;overflow:hidden;margin-bottom:16px;}
+.kw-bar-fill{height:100%;background:var(--green);border-radius:4px;transition:width 1s ease;}
+.kw-list{display:flex;flex-wrap:wrap;gap:6px;}
+.kw-tag{padding:4px 10px;border-radius:14px;font-size:12px;font-weight:600;}
+.kw-tag.found{background:var(--green-light);color:var(--green-dark);border:1px solid var(--green-mid);}
+.kw-tag.missing{background:#fff3f3;color:#c0392b;border:1px solid #ffc5c5;}
+.kw-section-label{font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin:10px 0 6px;}
+.tip-list{list-style:none;padding:0;}
+.tip-list li{font-size:13px;color:var(--text-muted);padding:7px 0;border-bottom:1px solid var(--beige-border);display:flex;gap:8px;align-items:flex-start;}
+.tip-list li:last-child{border-bottom:none;}
+.tip-dot{width:7px;height:7px;border-radius:50%;background:var(--green);margin-top:5px;flex-shrink:0;}
+
+/* RIBBON PANEL */
+.ribbon-overlay{position:fixed;top:0;right:0;height:100vh;width:360px;background:var(--white);border-left:2px solid var(--beige-border);z-index:999;transform:translateX(100%);transition:transform .3s ease;box-shadow:-4px 0 20px rgba(0,0,0,0.12);display:flex;flex-direction:column;}
+.ribbon-overlay.open{transform:translateX(0);}
+.ribbon-header{background:var(--green-dark);color:#fff;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;}
+.ribbon-header h2{font-size:16px;font-weight:700;}
+.ribbon-close{background:transparent;border:none;color:#fff;font-size:22px;cursor:pointer;line-height:1;}
+.ribbon-body{flex:1;overflow-y:auto;padding:16px;}
+.ribbon-empty{text-align:center;padding:50px 20px;color:var(--text-light);}
+.ribbon-item{background:var(--beige);border:1.5px solid var(--beige-border);border-radius:var(--radius);padding:14px;margin-bottom:12px;cursor:pointer;transition:border-color .2s;}
+.ribbon-item:hover{border-color:var(--green);}
+.ribbon-item-title{font-size:13px;font-weight:700;color:var(--text-main);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ribbon-item-meta{font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;align-items:center;}
+.ribbon-item-score{background:var(--green-light);color:var(--green-dark);border-radius:10px;padding:2px 8px;font-size:11px;font-weight:700;}
+.ribbon-item-actions{display:flex;gap:6px;margin-top:8px;}
+.btn-tiny{font-size:11px;padding:4px 10px;border-radius:10px;cursor:pointer;border:1px solid var(--beige-border);background:var(--white);color:var(--text-muted);transition:all .2s;}
+.btn-tiny.danger{color:#c0392b;border-color:#ffc5c5;}
+.btn-tiny.danger:hover{background:#fff3f3;}
+.ribbon-backdrop{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.35);z-index:998;display:none;}
+.ribbon-backdrop.open{display:block;}
+
+/* PRINT / DOWNLOAD */
+@media print{
+  header,nav,.nav-tabs,.sidebar-card,.output-layout,.ribbon-overlay,.ribbon-backdrop,.resume-toolbar,
+  #page-input,.status-msg,.generate-row,.loading-bar,button,.btn-primary,.btn-secondary,.btn-sm,.btn-sm-outline{display:none!important;}
+  .main,.resume-preview,.resume-content,#resume-output{all:unset!important;}
+  body{background:#fff;}
+  #resume-output{display:block!important;font-family:'Georgia',serif;font-size:13px;line-height:1.6;color:#000;padding:20px;}
+  #resume-output h1{font-size:22px;font-weight:700;text-align:center;margin-bottom:4px;}
+  #resume-output .contact-line{text-align:center;font-size:12px;margin-bottom:16px;}
+  #resume-output h2{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;border-bottom:1.5px solid #aaa;padding-bottom:3px;margin:16px 0 8px;}
+  #resume-output h3{font-size:13px;font-weight:700;margin-bottom:2px;}
+  #resume-output .job-meta{font-size:11px;color:#555;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;margin-bottom:5px;}
+  #resume-output ul{padding-left:16px;margin:4px 0;}
+  #resume-output li{margin-bottom:3px;font-size:12px;}
+  #resume-output .skills-grid{display:flex;flex-wrap:wrap;gap:5px;}
+  #resume-output .skill-tag{border:1px solid #aaa;border-radius:3px;padding:2px 8px;font-size:11px;}
+}
+
+/* MISC */
+.page{display:none;}
+.page.active{display:block;}
+.empty-state{text-align:center;padding:50px 20px;color:var(--text-muted);}
+.empty-state .icon{font-size:44px;margin-bottom:12px;}
+.empty-state p{font-size:14px;line-height:1.7;}
+.alert{padding:12px 16px;border-radius:var(--radius);font-size:13px;margin-top:14px;}
+.alert.error{background:#fff3f3;border:1px solid #ffc5c5;color:#c0392b;}
+.alert.success{background:var(--green-light);border:1px solid var(--green-mid);color:var(--green-dark);}
+.save-banner{background:var(--green-light);border:1px solid var(--green-mid);color:var(--green-dark);border-radius:var(--radius);padding:10px 14px;font-size:13px;display:flex;align-items:center;gap:8px;margin-top:12px;display:none;}
+.save-banner.show{display:flex;}
+</style>
+</head>
+<body>
+
+<!-- RIBBON BACKDROP -->
+<div class="ribbon-backdrop" id="ribbon-backdrop" onclick="toggleRibbon()"></div>
+
+<!-- OLD RESUMES RIBBON PANEL -->
+<div class="ribbon-overlay" id="ribbon-panel">
+  <div class="ribbon-header">
+    <h2>📂 Old Resumes</h2>
+    <button class="ribbon-close" onclick="toggleRibbon()">✕</button>
+  </div>
+  <div class="ribbon-body" id="ribbon-body">
+    <div class="ribbon-empty">No saved resumes yet.<br>Generate your first ATS resume to save it here.</div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">📄</div>
+    <div class="logo-text">
+      <h1>ATS Resume Maker</h1>
+      <p>by Nakka Kranthi Kumar</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="btn-ribbon" onclick="toggleRibbon()">
+      📂 Old Resumes <span class="ribbon-count" id="ribbon-count">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- NAV TABS -->
+<div class="nav-tabs">
+  <div class="nav-tab active" id="tab-input" onclick="showPage('input')">✏️ Input</div>
+  <div class="nav-tab" id="tab-output" onclick="showPage('output')">📋 Generated Resume</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- PAGE 1: INPUT -->
+  <div class="page active" id="page-input">
+    <div class="input-grid">
+      <!-- JD -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">💼</div>
+          <div>
+            <div class="card-title">Job Description</div>
+            <div class="card-sub">Paste the full job description here</div>
+          </div>
+        </div>
+        <textarea id="jd-input" placeholder="Paste the job description here...&#10;&#10;Include role title, responsibilities, required skills, qualifications, and any keywords you see."></textarea>
+      </div>
+      <!-- RESUME -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">👤</div>
+          <div>
+            <div class="card-title">Your Current Resume</div>
+            <div class="card-sub">Paste your resume text here</div>
+          </div>
+        </div>
+        <textarea id="resume-input" placeholder="Paste your current resume text here...&#10;&#10;Copy-paste all text from your existing resume including work experience, skills, education, certifications, and projects."></textarea>
+      </div>
+    </div>
+
+    <div class="generate-row">
+      <button class="btn-primary" id="generate-btn" onclick="generateResume()">
+        ⚡ Generate ATS Resume
+      </button>
+      <button class="btn-secondary" onclick="clearInputs()">🗑️ Clear</button>
+      <span class="status-msg" id="status-msg"></span>
+    </div>
+    <div class="loading-bar" id="loading-bar"><div class="loading-bar-fill"></div></div>
+    <div id="error-msg"></div>
+  </div>
+
+  <!-- PAGE 2: OUTPUT -->
+  <div class="page" id="page-output">
+    <div class="output-layout">
+      <!-- RESUME PREVIEW -->
+      <div class="resume-preview">
+        <div class="resume-toolbar">
+          <span class="resume-toolbar-title" id="resume-job-title">ATS-Optimised Resume</span>
+          <button class="btn-sm" onclick="downloadResume()">⬇️ Download PDF</button>
+          <button class="btn-sm-outline" onclick="saveResume()">💾 Save to Old Resumes</button>
+          <button class="btn-sm-outline" onclick="regenerate()">🔄 Regenerate</button>
+        </div>
+        <div class="resume-content">
+          <div class="resume-placeholder" id="resume-placeholder">
+            <div class="big-icon">📄</div>
+            <p>Your generated ATS resume will appear here.<br>Go to the <strong>Input</strong> tab, paste your JD and resume, then hit <strong>Generate</strong>.</p>
+          </div>
+          <div id="resume-output" style="display:none;"></div>
+        </div>
+      </div>
+      <!-- SIDEBAR -->
+      <div id="sidebar" style="display:none;">
+        <!-- SCORE -->
+        <div class="sidebar-card">
+          <div class="sidebar-title">🎯 ATS Match Score</div>
+          <div class="kw-match-score" id="kw-score">—</div>
+          <div class="kw-score-label">Keyword match with JD</div>
+          <div class="kw-bar"><div class="kw-bar-fill" id="kw-bar-fill" style="width:0%"></div></div>
+          <div class="kw-section-label">✅ Keywords Found</div>
+          <div class="kw-list" id="kw-found"></div>
+          <div class="kw-section-label" style="margin-top:14px;">⚠️ Missing Keywords</div>
+          <div class="kw-list" id="kw-missing"></div>
+        </div>
+        <!-- TIPS -->
+        <div class="sidebar-card">
+          <div class="sidebar-title">💡 Improvement Tips</div>
+          <ul class="tip-list" id="tip-list"></ul>
+        </div>
+      </div>
+    </div>
+    <div class="save-banner" id="save-banner">✅ Resume saved to <strong>Old Resumes</strong>!</div>
+  </div>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'kranthi_ats_resumes_v2';
+let currentGenerated = null;
+let currentJD = '';
+
+function showPage(p){
+  document.getElementById('page-input').classList.toggle('active', p==='input');
+  document.getElementById('page-output').classList.toggle('active', p==='output');
+  document.getElementById('tab-input').classList.toggle('active', p==='input');
+  document.getElementById('tab-output').classList.toggle('active', p==='output');
+}
+
+function toggleRibbon(){
+  document.getElementById('ribbon-panel').classList.toggle('open');
+  document.getElementById('ribbon-backdrop').classList.toggle('open');
+  renderRibbon();
+}
+
+function getSaved(){
+  try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||[];}catch(e){return [];}
+}
+function setSaved(arr){localStorage.setItem(STORAGE_KEY,JSON.stringify(arr));}
+
+function updateRibbonCount(){
+  const n=getSaved().length;
+  document.getElementById('ribbon-count').textContent=n;
+}
+updateRibbonCount();
+
+function renderRibbon(){
+  const arr=getSaved();
+  const body=document.getElementById('ribbon-body');
+  if(!arr.length){body.innerHTML='<div class="ribbon-empty">No saved resumes yet.<br>Generate your first ATS resume to save it here.</div>';return;}
+  body.innerHTML=arr.slice().reverse().map((r,ri)=>{
+    const idx=arr.length-1-ri;
+    return `<div class="ribbon-item">
+      <div class="ribbon-item-title">${r.jobTitle||'Resume '+(idx+1)}</div>
+      <div class="ribbon-item-meta">
+        <span>${r.date||''}</span>
+        <span class="ribbon-item-score">${r.score||'—'}%</span>
+      </div>
+      <div class="ribbon-item-actions">
+        <button class="btn-tiny" onclick="loadSaved(${idx})">📂 Load</button>
+        <button class="btn-tiny danger" onclick="deleteSaved(${idx})">🗑️ Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function loadSaved(idx){
+  const arr=getSaved();
+  const r=arr[idx];
+  if(!r)return;
+  currentGenerated=r;
+  currentJD=r.jd||'';
+  document.getElementById('resume-output').innerHTML=r.html;
+  document.getElementById('resume-output').style.display='block';
+  document.getElementById('resume-placeholder').style.display='none';
+  renderSidebar(r.analysis);
+  document.getElementById('resume-job-title').textContent=r.jobTitle||'ATS-Optimised Resume';
+  showPage('output');
+  toggleRibbon();
+}
+
+function deleteSaved(idx){
+  if(!confirm('Delete this saved resume?'))return;
+  const arr=getSaved();arr.splice(idx,1);setSaved(arr);updateRibbonCount();renderRibbon();
+}
+
+async function generateResume(){
+  const jd=document.getElementById('jd-input').value.trim();
+  const resume=document.getElementById('resume-input').value.trim();
+  const errEl=document.getElementById('error-msg');
+  errEl.innerHTML='';
+  if(!jd){errEl.innerHTML='<div class="alert error">Please paste the job description.</div>';return;}
+  if(!resume){errEl.innerHTML='<div class="alert error">Please paste your current resume.</div>';return;}
+
+  currentJD=jd;
+  const btn=document.getElementById('generate-btn');
+  btn.disabled=true;
+  document.getElementById('status-msg').textContent='Analysing and generating your ATS resume...';
+  document.getElementById('loading-bar').classList.add('show');
+
+  const prompt=`You are an expert ATS resume writer. Given a job description and a candidate's existing resume, create a highly optimised, ATS-friendly resume in clean HTML.
+
+JOB DESCRIPTION:
+${jd}
+
+CANDIDATE'S RESUME:
+${resume}
+
+Output ONLY a valid JSON object (no markdown, no backticks, no extra text) with this exact structure:
+{
+  "jobTitle": "<job title from JD>",
+  "resumeHTML": "<full HTML resume using these tags only: <h1>, <p class='contact-line'>, <h2>, <h3>, <div class='job-meta'>, <ul>, <li>, <div class='skills-grid'>, <span class='skill-tag'>. No <html>/<head>/<body>. Wrap everything in a <div id='resume-output'>.>",
+  "foundKeywords": ["keyword1","keyword2",...],
+  "missingKeywords": ["keyword1","keyword2",...],
+  "matchScore": <integer 0-100>,
+  "tips": ["tip1","tip2","tip3","tip4","tip5"]
+}
+
+Rules for the resume HTML:
+- Start with <h1>CANDIDATE FULL NAME</h1>
+- Then <p class="contact-line">contact details | LinkedIn | location</p>
+- Use ATS-safe formatting: no tables, no columns, no special characters
+- Quantify achievements wherever possible
+- Mirror exact keywords and phrases from the JD naturally
+- Include a Professional Summary tailored to the JD
+- Organise: Summary → Skills → Experience → Projects → Education → Certifications
+- Wrap skills in <div class="skills-grid"><span class="skill-tag">skill</span>...</div>
+- Be concise but impactful`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:4000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data=await res.json();
+    const raw=data.content.map(b=>b.text||'').join('');
+    const clean=raw.replace(/```json|```/g,'').trim();
+    let parsed;
+    try{parsed=JSON.parse(clean);}
+    catch(e){
+      const match=clean.match(/\{[\s\S]*\}/);
+      if(match)parsed=JSON.parse(match[0]);
+      else throw new Error('Could not parse response. Please try again.');
+    }
+
+    document.getElementById('resume-output').innerHTML=parsed.resumeHTML;
+    document.getElementById('resume-output').style.display='block';
+    document.getElementById('resume-placeholder').style.display='none';
+    document.getElementById('resume-job-title').textContent=parsed.jobTitle||'ATS Resume';
+
+    const analysis={
+      found:parsed.foundKeywords||[],
+      missing:parsed.missingKeywords||[],
+      score:parsed.matchScore||0,
+      tips:parsed.tips||[]
+    };
+    renderSidebar(analysis);
+
+    currentGenerated={
+      jobTitle:parsed.jobTitle||'Resume',
+      html:parsed.resumeHTML,
+      jd:jd,
+      analysis:analysis,
+      score:parsed.matchScore||0,
+      date:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})
+    };
+
+    showPage('output');
+    errEl.innerHTML='';
+  }catch(e){
+    errEl.innerHTML=`<div class="alert error">Error: ${e.message}</div>`;
+  }finally{
+    btn.disabled=false;
+    document.getElementById('status-msg').textContent='';
+    document.getElementById('loading-bar').classList.remove('show');
+  }
+}
+
+function renderSidebar(analysis){
+  const sidebar=document.getElementById('sidebar');
+  sidebar.style.display='block';
+  document.getElementById('kw-score').textContent=analysis.score+'%';
+  document.getElementById('kw-bar-fill').style.width=analysis.score+'%';
+  document.getElementById('kw-found').innerHTML=(analysis.found||[]).map(k=>`<span class="kw-tag found">${k}</span>`).join('');
+  document.getElementById('kw-missing').innerHTML=(analysis.missing||[]).map(k=>`<span class="kw-tag missing">${k}</span>`).join('');
+  document.getElementById('tip-list').innerHTML=(analysis.tips||[]).map(t=>`<li><span class="tip-dot"></span><span>${t}</span></li>`).join('');
+}
+
+function saveResume(){
+  if(!currentGenerated){alert('Nothing to save yet. Generate a resume first!');return;}
+  const arr=getSaved();
+  const exists=arr.some(r=>r.jobTitle===currentGenerated.jobTitle&&r.date===currentGenerated.date);
+  if(!exists){arr.push(currentGenerated);setSaved(arr);updateRibbonCount();}
+  const banner=document.getElementById('save-banner');
+  banner.classList.add('show');
+  setTimeout(()=>banner.classList.remove('show'),3000);
+}
+
+function downloadResume(){
+  const content=document.getElementById('resume-output').innerHTML;
+  if(!content||document.getElementById('resume-output').style.display==='none'){
+    alert('Please generate a resume first!');return;
+  }
+  const win=window.open('','_blank');
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Resume</title>
+  <style>
+    body{font-family:Georgia,serif;font-size:13px;line-height:1.6;color:#000;padding:30px 40px;max-width:800px;margin:0 auto;}
+    h1{font-size:22px;font-weight:700;text-align:center;margin-bottom:4px;}
+    .contact-line{text-align:center;font-size:12px;color:#444;margin-bottom:16px;}
+    h2{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;border-bottom:1.5px solid #999;padding-bottom:3px;margin:16px 0 8px;color:#2a6640;}
+    h3{font-size:13px;font-weight:700;margin-bottom:2px;}
+    .job-meta{font-size:12px;color:#555;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;margin-bottom:5px;}
+    ul{padding-left:16px;margin:4px 0;}
+    li{margin-bottom:3px;font-size:12px;}
+    .skills-grid{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+    .skill-tag{border:1px solid #aaa;border-radius:3px;padding:2px 8px;font-size:11px;}
+    @media print{body{padding:20px;}}
+  </style></head><body>${content}</body></html>`);
+  win.document.close();
+  setTimeout(()=>win.print(),500);
+}
+
+function clearInputs(){
+  document.getElementById('jd-input').value='';
+  document.getElementById('resume-input').value='';
+  document.getElementById('error-msg').innerHTML='';
+  document.getElementById('status-msg').textContent='';
+}
+
+function regenerate(){
+  showPage('input');
+}
+</script>
+</body>
+</html>
